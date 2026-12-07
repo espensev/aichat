@@ -1014,8 +1014,9 @@
             ? hljs.highlight(text, { language: lang }).value
             : escapeForHTML(text);
 
+          const safeLang = lang ? escapeForHTML(lang) : '';
           return `<div class="code-block">
-        <pre><code class="hljs ${lang}">${highlighted}</code></pre>
+        <pre><code class="hljs ${safeLang}">${highlighted}</code></pre>
   <div class="copy-code-btn" @click="handleCopyCode" title="Copy code">
     <svg fill="currentColor" viewBox="0 0 16 16">
       <path fill-rule="evenodd" d="M4 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1zM2 5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-1h1v1a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h1v1z"/>
@@ -1047,7 +1048,7 @@
           }
         },
         renderer(token) {
-          const text = '<p>' + token.text.trim().replace(/\n+/g, '</p><p>') + '</p>';
+          const text = '<p>' + escapeForHTML(token.text.trim()).replace(/\n+/g, '</p><p>') + '</p>';
           return `<details open class="think">
             <summary>Deeply thought</summary>
             <blockquote>${text}</blockquote>
