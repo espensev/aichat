@@ -438,7 +438,7 @@ impl Rag {
                 if let Some((i, _)) = file_ids
                     .iter()
                     .enumerate()
-                    .find(|(_, v)| self.data.files[*v].path == path)
+                    .find(|(_, v)| self.data.files.get(*v).is_some_and(|f| f.path == path))
                 {
                     if file_ids.len() == 1 {
                         to_deleted.swap_remove(&hash);
@@ -1007,4 +1007,43 @@ fn reciprocal_rank_fusion(
         .take(top_k)
         .map(|(v, _)| v)
         .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn rag_file_lookup_survives_swap_remove() {
+        let mut data = RagData::new("embed".into(), 100, 10, None, 5, None);
+        data.add(
+            2,
+            vec![
+                (
+                    0,
+                    RagFile {
+                        hash: "h0".into(),
+                        path: "a.md".into(),
+                        documents: vec![],
+                    },
+                ),
+                (
+                    1,
+                    RagFile {
+                        hash: "h1".into(),
+                        path: "b.md".into(),
+                        documents: vec![],
+                    },
+                ),
+            ],
+            vec![],
+            vec![],
+        );
+        data.del(vec![0]);
+        let surviving_id: FileId = 1;
+        assert_eq!(
+            data.files.get(&surviving_id).map(|f| f.path.as_str()),
+            Some("b.md")
+        );
+    }
 }
